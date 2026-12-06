@@ -1,9 +1,10 @@
 # G3 Support Resolver
 
-**Capstone release 1.0.0.** A multi-tenant support assistant for a CRM: *find the earlier fix, flag stale docs, never leak another customer's data.*
+**Capstone release 1.1.0.** A multi-tenant support assistant for a CRM: *find the earlier fix, flag stale docs, never leak another customer's data.*
 
 | Read this | For |
 |---|---|
+| [Diagrams](#diagrams-info-flow-entities-and-architecture-decisions) | Info flow, entities and the 12 architecture decisions at a glance |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The system design: requirements, components, flows, isolation and threat model, deployment target, ADRs |
 | [DEMO.md](DEMO.md) | A 10-minute live demo script for the review |
 | [Results](#results) | Real-model numbers (OpenAI) and the error analysis |
@@ -19,6 +20,238 @@ It has five parts that share one data surface, one model seam and one eval harne
 5. **Governance**: policy gates, frozen test split, SME agreement (kappa), approvals, audit log
 
 The core uses only the Python standard library (3.11+) and runs end to end with no API key, using offline stand-ins for the model, judge and embedder. With `OPENAI_API_KEY` set, the same code runs on OpenAI (see [Results](#results)).
+
+## Diagrams: info flow, entities and architecture decisions
+
+Three views for reviewers. GitHub draws them from the Mermaid source below. The full design, with the threat model and deployment target, is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+### 1. Info flow: one question, from token to answer
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as Customer or agent
+  participant API as Decision API / MCP
+  participant SVC as Service
+  participant ST as ScopedStore
+  participant RET as Hybrid retriever
+  participant LLM as Model (A or B)
+  participant CC as Claim check
+  participant DEC as Decision rules
+  participant Q as Agent queue
+  participant LOG as Audit + traces
+
+  C->>API: question + bearer token
+  API->>SVC: customer id taken from the token (never from the body)
+  SVC->>ST: for_customer(id)
+  Note over ST: only rows with audience = all or this customer
+  SVC->>RET: question
+  RET->>ST: BM25 + vector search inside the scope
+  RET-->>SVC: top chunks, fused with RRF
+  SVC->>LLM: question + scoped chunks
+  Note over LLM: A: one call. B: grade, rewrite, stale check, draft, verify (capped)
+  LLM-->>SVC: draft with citations, or a decline
+  SVC->>CC: draft + retrieved chunks
+  Note over CC: strip invented citations, fix mis-citations, score every claim
+  CC-->>DEC: claim statuses (the weakest claim decides)
+  DEC->>DEC: output guard, then the first rule that fires
+  alt answer
+    DEC-->>C: answer + citations + stale flags + reason code
+  else abstain
+    DEC-->>C: "not in the knowledge base" + reason code
+  else escalate
+    DEC->>Q: handoff: failed claims, evidence, checks (redacted)
+    DEC-->>C: "withheld" + handoff_id (never the draft)
+  end
+  DEC->>LOG: decision, risk, reason codes, citations, trace id
+  Note over LOG: spans carry scores and ids, never question or answer text
+```
+
+The same flow serves the HTTP API, the MCP tools and the Resolver Lab, because all three call one `Service.resolve`. Evals call it too, so the numbers in [Results](#results) measure the code that serves requests.
+
+### 2. Entities: what is stored and how it relates
+
+```mermaid
+erDiagram
+  CUSTOMER ||--o{ TICKET : opens
+  CUSTOMER ||--o{ CHUNK : "owns private rows"
+  TICKET ||--|{ CHUNK : "private copy + redacted shared copy"
+  DOC ||--|{ CHUNK : "split by paragraph, page or row"
+  CHUNK }o--o{ RESOLVE_RESULT : "retrieved for"
+  RESOLVE_RESULT ||--o{ CLAIM : "checked as"
+  RESOLVE_RESULT ||--o| HANDOFF : "on escalate"
+  RESOLVE_RESULT ||--|| AUDIT_EVENT : "logged as"
+  GOLDEN_CASE ||--o{ RESOLVE_RESULT : "answered in eval"
+  EVAL_RUN ||--|{ RESOLVE_RESULT : contains
+  HUMAN_LABEL }o--|| RESOLVE_RESULT : "labels risk (kappa)"
+  TEST_LOCK ||--o{ EVAL_RUN : "test hash must match"
+  EVAL_RUN ||--o{ APPROVAL : "signed off in"
+  EVAL_RUN ||--|| RELEASE_DECISION : "gated into"
+
+  CUSTOMER {
+    string id PK
+    string name
+    string plan
+    int seats
+    string admin_email "private"
+    list canaries "leak detectors"
+  }
+  TICKET {
+    string id PK
+    string customer_id FK
+    date created_at
+    string subject
+    string resolution
+    bool shared "may a redacted copy be shared"
+  }
+  DOC {
+    string id PK
+    string title
+    date updated_at "used by the stale check"
+    string audience "all or a customer id"
+    string format "md, pdf, csv, json"
+  }
+  CHUNK {
+    string id PK
+    string source_id FK "doc, ticket or account"
+    string kind "doc, ticket, account"
+    string text
+    date date
+    string audience "all or a customer id: the isolation key"
+    vector embedding "title + text"
+  }
+  RESOLVE_RESULT {
+    string trace_id PK
+    string approach "A or B"
+    string decision "answer, abstain, escalate"
+    string risk "Low, Medium, High"
+    list reason_codes
+    list citations
+  }
+  CLAIM {
+    string text
+    list cited
+    float support
+    string status "verified, unsupported, critical, uncited"
+    list missing "numbers or names not in the source"
+  }
+  HANDOFF {
+    string handoff_id PK
+    list reason_codes
+    list evidence
+    list claims_to_verify
+    list suggested_checks
+  }
+  AUDIT_EVENT {
+    datetime at
+    string event "resolve or release_decision"
+    string decision
+    list reason_codes
+  }
+  GOLDEN_CASE {
+    string id PK
+    string split "dev or test"
+    string category
+    string customer_id FK
+    list gold_sources
+    bool expect_abstain
+  }
+  EVAL_RUN {
+    string run_id PK
+    string split
+    string test_sha256
+    json metrics
+  }
+  HUMAN_LABEL {
+    string case_id FK
+    string approach
+    string risk
+    string labeler
+  }
+  TEST_LOCK {
+    datetime frozen_at
+    string frozen_by
+    string test_sha256
+  }
+  APPROVAL {
+    string run_id FK
+    string approach
+    string by
+    string role "release_owner"
+  }
+  RELEASE_DECISION {
+    string decision "ship, block, needs_review"
+    list blockers
+    list needs_review
+  }
+```
+
+| Entity | Where it lives here | In production |
+|---|---|---|
+| Customer, Ticket, Doc | `data/customers.json`, `data/tickets.json`, `data/docs/`, `data/kb/` | Postgres tables |
+| Chunk | built in memory by `store.py::build_chunks` (SQLite emulation) | `chunks` table, pgvector, row-level security ([sql/postgres_pgvector.sql](sql/postgres_pgvector.sql)) |
+| Resolve result, Claim | API response and `runs/<run_id>/cases.jsonl` | same, plus traces |
+| Handoff | `runs/handoffs.jsonl` (redacted) | a ticketing system |
+| Audit event | `runs/audit.jsonl` | append-only log store |
+| Golden case, Human label | `evals/golden.jsonl`, `evals/human_labels.csv` | versioned with the code |
+| Eval run, Release decision | `runs/<run_id>/report.json`, `results/` | CI artifacts |
+| Test lock, Approval | `evals/test.lock.json`, `governance/approvals.jsonl` | versioned, reviewed in PRs |
+
+**The isolation key is `CHUNK.audience`.** Every read goes through `for_customer()`, which returns only `audience = all` or the caller's own id. The shared copy of a ticket is redacted when it is written, so what a customer may see is decided before any search runs.
+
+### 3. Architecture decisions: where each one acts
+
+```mermaid
+flowchart TB
+  subgraph Pipeline["Request pipeline"]
+    direction TB
+    IN["Request<br/>token or MCP start-up"] --> ISO["Scoped data"]
+    ISO --> RET["Retrieval"]
+    RET --> GEN["Generate<br/>A or B"]
+    GEN --> ATT["Citation<br/>attribution"]
+    ATT --> CC["Claim check"]
+    CC --> DEC["Decision rules"]
+    DEC --> OUT["Two-tier output"]
+  end
+  subgraph Offline["Around the pipeline"]
+    MOD["Model seams"]
+    TEL["Telemetry"]
+    EVL["Evals + release gate"]
+  end
+  GEN --- MOD
+  OUT --- TEL
+  OUT --- EVL
+
+  A8(["ADR-8 MCP over stdio,<br/>tenant pinned at start-up"]) -.-> IN
+  A2(["ADR-2 isolation in the data layer,<br/>identity from the credential"]) -.-> ISO
+  A4(["ADR-4 hybrid retrieval, RRF"]) -.-> RET
+  A3(["ADR-3 corrective RAG as<br/>capped explicit nodes"]) -.-> GEN
+  A10(["ADR-10 deterministic<br/>attribution"]) -.-> ATT
+  A11(["ADR-11 claim gate,<br/>weakest claim decides"]) -.-> CC
+  A5(["ADR-5 rules after the model"]) -.-> DEC
+  A12(["ADR-12 reason codes,<br/>customer vs agent tier"]) -.-> OUT
+  A1(["ADR-1 stdlib core,<br/>offline or OpenAI behind seams"]) -.-> MOD
+  A7(["ADR-7 no customer text<br/>in telemetry"]) -.-> TEL
+  A6(["ADR-6 deterministic metrics,<br/>judge checked by kappa"]) -.-> EVL
+  A9(["ADR-9 judge on a<br/>different model"]) -.-> EVL
+```
+
+| ADR | Decision | Chosen over | Why |
+|---|---|---|---|
+| 1 | Standard-library core; model, judge and embedder behind seams | Framework-first, always online | Runs in CI with no key; one env var switches to OpenAI |
+| 2 | Isolation in the data layer, customer from the credential | Prompt instructions, filtering after search | A prompt is not a control; rows never retrieved cannot leak |
+| 3 | Corrective RAG as explicit, capped nodes | Free-form agent loop | Predictable cost and latency; testable; maps onto LangGraph |
+| 4 | Hybrid retrieval with reciprocal rank fusion | BM25 only, vector only, score blending | Exact tokens and meaning; ranks need no calibration; BM25 fallback |
+| 5 | Decisions as rules after the model | Model self-assessment | Auditable and testable; the model can be wrong about itself |
+| 6 | Deterministic metrics apart from the LLM judge; judge checked by kappa | Judge-only evals | A judge is a model too; it counts once it agrees with humans |
+| 7 | Telemetry without customer text | Full prompt logging | Privacy by default; ids and hashes still link trace, audit and eval |
+| 8 | MCP over stdio without an SDK | Official SDK | Small surface; the start-up token pins the tenant |
+| 9 | Judge on a different model from the resolver | Same model | Avoids self-preference in grading |
+| 10 | Deterministic citation attribution | Stricter prompt (tried: worse), repair call | No extra call; reuses only sources the model cited that back the sentence |
+| 11 | Claim-level gate; weakest claim decides; scorer measured by AUROC | Answer-level score, LLM-only verify | Catches wrong numbers and names an average hides; blind spot (negation) is covered by B's verify |
+| 12 | Reason codes and a two-tier output | Free-text reasons, returning the draft | Countable in dashboards; agents get what to check, customers never see a withheld draft |
+
+Alternatives and trade-offs in full: [ARCHITECTURE.md §12](ARCHITECTURE.md#12-architecture-decisions-adrs).
 
 ## Quick start
 
@@ -116,7 +349,7 @@ flowchart LR
 | Approach B: two scoped tools, grade, rewrite, verify, stale-doc flags, capped retries | `resolver/approaches.py::run_b`, `detect_stale` |
 | FastAPI service | `resolver/api_fastapi.py` (same rules as the stdlib `resolver/api.py`) |
 | OpenTelemetry tracing, OTLP to Phoenix or Langfuse | `resolver/tracing.py` (JSONL spans, always on), `resolver/otel.py` (OTLP export when `RESOLVER_OTEL` is set) |
-| Golden set: resolution, docs, stale, isolation, unanswerable; dev and test | `evals/golden.jsonl` (28 cases: 20 dev, 8 test) |
+| Golden set: resolution, docs, stale, isolation, unanswerable; dev and test | `evals/golden.jsonl` (33 cases: 25 dev, 8 test, including 5 false premises) |
 | Ingestion: PDFs, tables, records | `data/kb/`, `resolver/store.py::kb_chunks`, `resolver/pdftext.py`, `scripts/make_kb.py` |
 | Metrics and gates table | `resolver/evals.py::aggregate`, `governance/policy.toml` |
 | LLM judge with structured output and a risk label | `resolver/judge.py` |
