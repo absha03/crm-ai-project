@@ -69,15 +69,32 @@ All 12 decisions, with alternatives and reasons: [ARCHITECTURE.md §12](ARCHITEC
 
 Release decision: **`needs_review`**. Tests are frozen and the release owner has signed off; only expert labels for the judge are missing. Models: `gpt-5.4-mini` (resolver), `gpt-5.4` (judge), `text-embedding-3-small`.
 
-## Quick start
+## Run locally
+
+Needs **Python 3.11+** and git. No packages to install and no API key: it runs offline by default.
 
 ```bash
-make play    # Resolver Lab in the browser: http://127.0.0.1:8000/
-make test    # full test suite, no network
-make eval    # A vs B on the dev split
+git clone https://github.com/absha03/crm-ai-project.git
+cd crm-ai-project
+make play          # open http://127.0.0.1:8000/  (Ctrl+C to stop)
 ```
 
-Runs offline with no API key. To use OpenAI, set `OPENAI_API_KEY` and `RESOLVER_LLM=openai RESOLVER_JUDGE=openai RESOLVER_EMBEDDER=openai` (see `.env.example`).
+| Command | What it does |
+|---|---|
+| `make play` | Resolver Lab in the browser: ask questions, compare A and B, see the trace |
+| `make test` | Full test suite, no network |
+| `make eval` | A vs B on the dev split, report in `runs/` |
+| `python3 -m resolver ask "How do I reconnect Outlook email sync?" --approach AB` | One question in the terminal |
+
+No `make` (e.g. Windows)? Use `python -m resolver serve --port 8000` and `python -m unittest discover -s tests -t .`
+
+Demo logins: `demo-acme`, `demo-globex`, `demo-initech` (one per customer), `demo-admin` (scoreboard). Try the API while `make play` runs:
+
+```bash
+curl -s localhost:8000/v1/resolve -H 'Authorization: Bearer demo-globex' -d '{"question": "What is the maximum number of rows in a CSV import?", "approach": "B"}'
+```
+
+**With OpenAI** (optional): `pip install -e ".[openai]"`, then set `OPENAI_API_KEY` and run with `RESOLVER_LLM=openai RESOLVER_JUDGE=openai RESOLVER_EMBEDDER=openai`. Keep the key in your shell or a git-ignored `.env`, never in the repo (see `.env.example`).
 
 ## Repo map
 
