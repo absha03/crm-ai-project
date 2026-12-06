@@ -23,7 +23,7 @@ Open a second terminal in the repo for steps 5 and 6. Have [ARCHITECTURE.md](ARC
 | 6:30 | Terminal: `make retrievers` | "Keyword search misses synonyms; embeddings miss exact ids. Hybrid with rank fusion covers both. With OpenAI embeddings, synonym hit@5 went from 0.857 to 1.0." |
 | 7:15 | Terminal: `make verifier`, then ARCHITECTURE §6 *Claim-level fact check* | "A citation only proves the model pointed at a passage. We split every answer into claims and the weakest one decides; a wrong number or plan name is critical. We measure the checker itself: AUROC 0.915, it catches swapped names and numbers, and it misses negations, which is why B keeps an LLM verify step that scores 0.969." |
 | 8:00 | Lab → Scoreboard → run the dev eval (token `demo-admin`) → release preview | "Even a perfect dev score returns needs_review: release needs the frozen test split, a real judge that agrees with humans, and a release owner's sign-off." |
-| 8:45 | README → Results (real OpenAI runs) | "Five real runs. Citation attribution fixed grouped citations; the claim check then cost two correct answers in the safe direction, and a sweep shows exactly what each threshold costs. B passes every gate with 0 leaks and 0 hallucinations, including five false-premise questions, and release says needs_review because no SME has labelled answers yet." |
+| 8:45 | README → Results, then GUIDE.md for the five runs | "Five real runs. Citation attribution fixed grouped citations; the claim check then cost two correct answers in the safe direction, and a sweep shows exactly what each threshold costs. B passes every gate with 0 leaks and 0 hallucinations, including five false-premise questions, and release says needs_review because no SME has labelled answers yet." |
 | 9:30 | ARCHITECTURE.md §13 | "What's not done: Postgres has not been run, no SME labels yet, so no ship decision. That is the roadmap." |
 
 ## Likely questions
@@ -33,7 +33,7 @@ Open a second terminal in the repo for steps 5 and 6. Have [ARCHITECTURE.md](ARC
 | Why not just tell the model not to leak? | A prompt is not a control. Rows outside scope never reach the model, the output guard checks citations, and a leak is a hard release gate. | ARCHITECTURE §7 |
 | Why corrective RAG instead of an agent loop? | Capped, explicit steps give predictable cost and latency and are testable; they map onto LangGraph if needed. | ADR-3 |
 | How do you trust the LLM judge? | Its numbers only count once Cohen's kappa against SME labels reaches 0.6; the judge is a different, stronger model than the resolver. | §9, ADR-6, ADR-9 |
-| Your golden set is small and was written with the code. | Yes. Offline numbers test the plumbing. The retrieval probes were written from the docs before measuring, and the roadmap grows the set to ~100 from real issues. | README Results |
+| Your golden set is small and was written with the code. | Yes. Offline numbers test the plumbing. The retrieval probes were written from the docs before measuring, and the roadmap grows the set to ~100 from real issues. | GUIDE.md Results |
 | What happens if the embedding API is down? | Hybrid falls back to BM25 and the trace marks `degraded`. | §10 |
 | How would this run in production? | Stateless FastAPI behind a gateway, Postgres + pgvector with RLS per transaction, event-driven ingestion, OTel to Phoenix/Langfuse, evals gating CI/CD. | §11 |
 | What does a question cost? | A: ~670 tokens, one call. B: ~1,900–2,100 tokens, p95 ~5 s, up to 24 calls worst case; batching the stale checks is the next cost fix. | Results, §6 |
@@ -42,7 +42,7 @@ Open a second terminal in the repo for steps 5 and 6. Have [ARCHITECTURE.md](ARC
 | How good is your fact checker? | Measured on 40 labelled claims: AUROC 0.915. It catches swapped names and wrong numbers, and misses negations; B's LLM verify covers those. `python -m resolver verifier` | §6, `claim_checks.jsonl` |
 | How did you pick the 0.6 threshold? | A risk-coverage sweep that replays real runs with no model calls: 0.6 is the strictest value that withholds no correct answer. | `python -m resolver sweep` |
 | What does the support agent see on an escalation? | An internal handoff: reason codes, evidence, the claims that failed and why, suggested checks. The customer gets only "withheld" and a handoff id. | §6 two tiers, ADR-12 |
-| Your test numbers look high. | The sets are small and we looked at test while iterating; the README says so. The real freeze, with a named owner, comes before the next test run. | Results caveats |
+| Your test numbers look high. | The sets are small and we looked at test while iterating; GUIDE.md says so. The real freeze with a named owner is now done, so the next test run is the first honest one. | Results caveats |
 
 ## If something breaks
 

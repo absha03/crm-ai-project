@@ -34,11 +34,11 @@ Ideas taken from two references: a "retrieve, constrain, verify, abstain" RAG de
 - **Retrieval probes** (`evals/retrieval_probes.jsonl`, 20 cases) and `python -m resolver retrievers` / `make retrievers` to compare hit@5 and MRR per retriever.
 - **Golden cases G25–G28**: questions answered from the KB, plus one isolation case for a private PDF.
 - **Tests**: `test_retrieval.py` (RRF, scope-first, hybrid ≥ BM25 guard, degradation), `test_kb.py` (formats, chunk ids, private-file scope, canaries, generator match), and citation-attribution tests in `test_pipeline.py`.
-- **Docs**: [ARCHITECTURE.md](ARCHITECTURE.md) (system design with ADRs), [DEMO.md](DEMO.md) (10-minute run of show), README "Results" with the real-model runs in `results/`.
+- **Docs**: [ARCHITECTURE.md](ARCHITECTURE.md) (system design with ADRs), [DEMO.md](DEMO.md) (10-minute run of show), [GUIDE.md](GUIDE.md) "Results" with the real-model runs in `results/`; README is a one-page overview with diagrams.
 
 ### Changed
 - The judge runs on its own model (`OPENAI_JUDGE_MODEL`, default here `gpt-5.4`), separate from the resolver (`gpt-5.4-mini`).
-- The answer prompt asks for a citation on every sentence. On its own this did not fix grouped citations (README Results, v2); citation attribution did.
+- The answer prompt asks for a citation on every sentence. On its own this did not fix grouped citations (GUIDE.md Results, v2); citation attribution did.
 - OpenAI client: timeout `OPENAI_TIMEOUT_S` (default 60 s) and 2 retries.
 - Eval reports name the retriever. Manifest hashes now hash bytes, because the KB holds PDFs.
 - Policy version `0.3.0-proposed`.
