@@ -207,7 +207,7 @@ Real runs on OpenAI: resolver `gpt-5.4-mini`, judge `gpt-5.4`, embeddings `text-
 
 "Should decline" covers unanswerable, other-customer (isolation) and the 5 new false-premise questions (a blockchain ledger, a VoIP dialer, a recycle bin, video attachments, call transcription). Both approaches declined all 13; the outcome table in each report shows every cell.
 
-**B passes every gate on both splits, with 0 leaks and 0 hallucinations.** On test, `python -m resolver release` returns **`needs_review`** for B with no blockers; the only missing items are judge agreement (no SME labels yet) and the release owner's sign-off ([`release-decision-B.json`](results/2026-12-06-real-v5/release-decision-B.json)). That is the intended outcome until humans label answers.
+**B passes every gate on both splits, with 0 leaks and 0 hallucinations.** On test, `python -m resolver release` returns **`needs_review`** for B with no blockers; the release owner (Abhishek Sharrma) has signed off and the test split is frozen, so the only missing item is judge agreement (no SME labels yet) ([`release-decision-B-approved.json`](results/2026-12-06-real-v5/release-decision-B-approved.json); before sign-off: [`release-decision-B.json`](results/2026-12-06-real-v5/release-decision-B.json)). That is the intended outcome until humans label answers.
 
 ### Release 1.1: verifying claims, not just citations
 
@@ -253,7 +253,7 @@ Ideas from two references: a "retrieve, constrain, verify, abstain" RAG design f
 ### Caveats (read before quoting these numbers)
 
 - **Small sets.** 25 dev and 8 test cases: one case moves a rate by 4 or 12.5 points. Differences between A and B on test are within noise. The stale category (B 1.0 vs A 0.0) is the only clear gap.
-- **The test split was looked at.** We ran test in every version (v1–v5) while iterating on the citation fix, so the test numbers are optimistic. The freezes in `results/*/verification-freeze.json` were verification locks made in a temporary copy of `evals/`. Before the next test run, the team should freeze for real with a named release owner (`python -m resolver freeze --by <name>`).
+- **The test split was looked at.** We ran test in every version (v1–v5) while iterating on the citation fix, so the test numbers are optimistic. The freezes in `results/*/verification-freeze.json` were verification locks made in a temporary copy of `evals/`. The real freeze (`evals/test.lock.json`, by Abhishek Sharrma, 2026-12-06) came after the v5 test run, so the next test run is the first honest one.
 - **The golden set and the 40 labelled claims were written alongside the code,** and the corpus is synthetic. Real quality needs real tickets and a golden set written independently.
 - **The judge is not validated yet.** Kappa against SME labels is unmeasured, so treat the judge columns as indicative. The judge prompt gained anchors in v4, so judge columns are not strictly comparable with v1–v3.
 - **One run per version,** at default sampling. We did not measure run-to-run variance.
