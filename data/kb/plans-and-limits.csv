@@ -1,0 +1,8 @@
+feature,starter,growth,enterprise
+Maximum seats,10,100,Unlimited
+Active workflow automations,Not included,50,200
+Audit log retention,Not included,90 days,365 days
+Sandbox workspace,No,No,Yes
+Data residency,US only,US or EU,US or EU
+Point-in-time restore,No,No,Last 7 days
+Dashboard widgets,10,20,20

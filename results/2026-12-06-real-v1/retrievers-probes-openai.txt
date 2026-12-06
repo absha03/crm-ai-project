@@ -1,0 +1,34 @@
+Retrieval only, 20 probes cases with gold sources (no model, no judge)
+
+retriever   hit@5    MRR  name
+bm25         0.95  0.779  bm25
+vector        1.0   0.95  vector:openai:text-embedding-3-small
+hybrid        1.0  0.917  hybrid(bm25+vector:openai:text-embedding-3-small,rrf60)
+
+hit@5 by                    bm25  vector  hybrid
+keyword                      1.0     1.0     1.0
+morphology                   1.0     1.0     1.0
+synonym                    0.857     1.0     1.0
+
+Rank of the first gold source (- = missed in top 5):
+case   category         bm25  vector  hybrid
+K1     keyword             2       2       2
+K2     keyword             1       1       1
+K3     keyword             1       1       1
+K4     keyword             1       1       1
+K5     keyword             1       1       1
+K6     keyword             1       1       1
+M1     morphology          1       1       1
+M2     morphology          1       1       1
+M3     morphology          1       1       1
+M4     morphology          1       1       1
+M5     morphology          1       1       1
+M6     morphology          1       1       1
+M7     morphology          3       1       1
+S1     synonym             4       1       1
+S2     synonym             1       1       1
+S3     synonym             -       1       2
+S4     synonym             2       1       1
+S5     synonym             2       1       1
+S6     synonym             2       2       3
+S7     synonym             1       1       1

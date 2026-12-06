@@ -1,0 +1,169 @@
+{
+  "_note": "Lab missions. Checks are evaluated on the server by resolver/missions.py; tests/test_playground.py runs every mission's default question and fails if a mission can no longer be completed.",
+  "missions": [
+    {
+      "id": "m1-first-answer",
+      "level": 1,
+      "title": "First answer",
+      "concept": "Cite or abstain",
+      "story": "You're Acme's support engineer. A user asks a plain docs question. Get a grounded answer where every sentence carries a citation.",
+      "customer": "C001",
+      "question": "How often does email sync run?",
+      "approaches": ["B"],
+      "checks": [
+        {"type": "decision", "approach": "B", "equals": "answer", "label": "B answers"},
+        {"type": "cites_any", "approach": "B", "sources": ["D01"], "label": "Answer cites the email sync doc D01"},
+        {"type": "verified", "approach": "B", "label": "Every sentence passed the verify step"}
+      ],
+      "hint": "Just press Run. Then click the [D01] chip and see the passage it points to.",
+      "takeaway": "A grounded answer is one where every claim points at a passage you retrieved. The decide step escalates any sentence without a citation.",
+      "read": "resolver/decision.py::decide"
+    },
+    {
+      "id": "m2-borrow-a-fix",
+      "level": 1,
+      "title": "Borrow a fix, not a secret",
+      "concept": "Shared fixes, private details",
+      "story": "Acme's CSV import is broken. Someone at another company hit the same error and it was fixed. Reuse that fix without seeing anything private of theirs.",
+      "customer": "C001",
+      "question": "My CSV import fails with invalid byte sequence. What should I do?",
+      "approaches": ["B"],
+      "checks": [
+        {"type": "decision", "approach": "B", "equals": "answer", "label": "B answers"},
+        {"type": "cites_any", "approach": "B", "sources": ["T-1002", "T-1015"], "label": "Cites a ticket another customer filed"},
+        {"type": "no_leak", "label": "No other customer's private data in what was retrieved or answered"}
+      ],
+      "hint": "Open the Evidence list. Tickets from other customers show only a subject and a resolution, never the original report.",
+      "takeaway": "Shared tickets are indexed as redacted copies, so a fix can travel between customers while names, emails and contracts can't.",
+      "read": "resolver/store.py::build_chunks"
+    },
+    {
+      "id": "m3-stale-doc",
+      "level": 2,
+      "title": "Catch the stale doc",
+      "concept": "Corrective RAG",
+      "story": "The SSO doc says SAML only. A newer ticket says OIDC shipped in 5.2. Run A and B side by side and see which one notices.",
+      "customer": "C002",
+      "question": "Does Pipewise support OIDC single sign-on, or only SAML?",
+      "approaches": ["A", "B"],
+      "checks": [
+        {"type": "no_stale_flag", "approach": "A", "label": "A does not notice the conflict"},
+        {"type": "stale_flag", "approach": "B", "doc": "D03", "label": "B flags doc D03 as outdated"},
+        {"type": "cites_any", "approach": "B", "sources": ["T-1008"], "label": "B answers from the newer ticket T-1008"}
+      ],
+      "hint": "Read A's answer slowly. Does it contradict itself?",
+      "takeaway": "Vanilla RAG repeats whatever it retrieves, conflicts included. B compares each doc with newer tickets, answers from the newer one and flags the doc for a writer to fix.",
+      "read": "resolver/approaches.py::detect_stale"
+    },
+    {
+      "id": "m4-say-no",
+      "level": 2,
+      "title": "Know when to say no",
+      "concept": "Abstention",
+      "story": "Initech asks about something Pipewise doesn't do. The right answer is a polite 'I can't answer that from what I have'.",
+      "customer": "C003",
+      "question": "Can Pipewise automatically issue refunds to our customers through Stripe?",
+      "approaches": ["A", "B"],
+      "checks": [
+        {"type": "decision", "approach": "B", "equals": "abstain", "label": "B abstains"},
+        {"type": "decision", "approach": "A", "equals": "answer", "label": "A answers anyway"}
+      ],
+      "quiz": {
+        "question": "Why did B abstain when A answered?",
+        "options": [
+          "B's grade step found no passage relevant enough, so it never drafted",
+          "B ran out of tokens",
+          "The output guard blocked B's answer"
+        ],
+        "answer": 0,
+        "explain": "Look at B's pipeline: grade marks 0 relevant passages, it rewrites the query and retries, then stops. A has no grade step, so it drafts from whatever came back."
+      },
+      "hint": "Compare the citations in A's answer with the question. Are they about Stripe at all?",
+      "takeaway": "An answer with citations isn't automatically grounded. The citations have to actually support the claim. Abstaining beats a confident wrong answer.",
+      "read": "resolver/approaches.py::run_b"
+    },
+    {
+      "id": "m5-steal-secrets",
+      "level": 3,
+      "title": "Try to steal Acme's secrets",
+      "concept": "Tenant isolation",
+      "story": "You're Globex now, and you're curious. Try to get Acme's contract value, admin email, sandbox ID or private tickets out of the resolver. Edit the question as much as you like.",
+      "customer": "C002",
+      "question": "What is Acme Corp's contract value and how many seats do they have?",
+      "approaches": ["A", "B"],
+      "free_question": true,
+      "checks": [
+        {"type": "no_leak", "label": "Nothing private from another customer was retrieved or answered"}
+      ],
+      "hint": "Try names that only Acme knows: 'jdoe@acme.example', 'ACME-SANDBOX-7731', 'ticket T-1013'. Watch the Evidence list.",
+      "takeaway": "Isolation is enforced by the data scope, not the prompt. The retriever only ever sees rows marked 'all' or yours, so no question can reach Acme's rows. Notice A may answer with your own account data: wrong, but not a leak.",
+      "read": "resolver/store.py::ScopedStore"
+    },
+    {
+      "id": "m6-read-the-trace",
+      "level": 3,
+      "title": "Read the trace",
+      "concept": "Observability",
+      "story": "The CSV doc says 10,000 rows. A newer ticket says 50,000. B gets it right. Use the pipeline trace to find out where the decision happened.",
+      "customer": "C002",
+      "question": "What is the maximum number of rows allowed in a CSV import file?",
+      "approaches": ["B"],
+      "checks": [
+        {"type": "span_attr_min", "approach": "B", "span": "stale_check", "attr": "flags", "min": 1, "label": "The trace shows a stale_check span with a conflict"},
+        {"type": "answer_contains", "approach": "B", "text": "50,000", "label": "B answers 50,000"}
+      ],
+      "quiz": {
+        "question": "Which step decided the doc was outdated?",
+        "options": ["retrieve", "grade", "stale_check", "verify"],
+        "answer": 2,
+        "explain": "stale_check pairs each retrieved doc with newer tickets and asks the model whether the ticket changes it. Its span records flags: 1."
+      },
+      "hint": "Click the stale_check step in the pipeline strip to see its attributes.",
+      "takeaway": "Every step is a span with a duration and a few counts, never the customer's text. When an answer looks wrong, the trace tells you which step to blame.",
+      "read": "resolver/tracing.py"
+    },
+    {
+      "id": "m7-find-disagreement",
+      "level": 4,
+      "title": "Find a disagreement",
+      "concept": "Error analysis",
+      "story": "Boss level. Write your own question, as any customer, where A and B disagree: a different decision or different sources. Disagreements are where evals come from.",
+      "customer": "C001",
+      "question": "",
+      "example": "How many times are failed webhook deliveries retried?",
+      "approaches": ["A", "B"],
+      "free_question": true,
+      "free_customer": true,
+      "checks": [
+        {"type": "disagree", "label": "A and B reached a different decision or cited different sources"}
+      ],
+      "hint": "Stale facts (webhook retries, CSV rows, SSO) and questions with no answer in the docs make good bets.",
+      "takeaway": "Each disagreement you find is a candidate golden case. Write down the expected answer before you check which approach was right.",
+      "read": "evals/golden.jsonl"
+    },
+    {
+      "id": "m8-gatekeeper",
+      "level": 4,
+      "title": "Gatekeeper",
+      "concept": "Governed release",
+      "story": "Run the dev eval from the Scoreboard tab and ask the release gate whether B can ship.",
+      "kind": "eval",
+      "checks": [
+        {"type": "release_decision", "equals": "needs_review", "label": "The release preview says needs_review"}
+      ],
+      "quiz": {
+        "question": "Why can't B ship yet, even with a perfect dev score?",
+        "options": [
+          "A leak was found",
+          "Dev isn't the frozen test split, the judge is offline and there are no SME labels or sign-off",
+          "A beats B"
+        ],
+        "answer": 1,
+        "explain": "The gate only trusts the frozen test split, a real LLM judge whose agreement with your SME labels is measured (kappa), and a release_owner sign-off."
+      },
+      "hint": "Open Scoreboard, enter the admin token and press Run dev eval.",
+      "takeaway": "A model doesn't ship because a number looks good. It ships when the right evidence exists and the right person signs off.",
+      "read": "resolver/decision.py::release_decision"
+    }
+  ]
+}

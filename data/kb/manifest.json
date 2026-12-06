@@ -1,0 +1,76 @@
+{
+  "sources": [
+    {
+      "id": "D11",
+      "file": "pipewise-release-notes-2026.pdf",
+      "title": "Pipewise release notes 2026",
+      "updated_at": "2026-07-15",
+      "audience": "all",
+      "format": "pdf"
+    },
+    {
+      "id": "D12",
+      "file": "pipewise-security-whitepaper.pdf",
+      "title": "Pipewise security whitepaper",
+      "updated_at": "2026-08-01",
+      "audience": "all",
+      "format": "pdf"
+    },
+    {
+      "id": "D13",
+      "file": "pipewise-automation-guide.pdf",
+      "title": "Pipewise workflow automation guide",
+      "updated_at": "2026-08-10",
+      "audience": "all",
+      "format": "pdf"
+    },
+    {
+      "id": "D14",
+      "file": "pipewise-api-reference.pdf",
+      "title": "Pipewise API reference: pagination, idempotency and webhook signatures",
+      "updated_at": "2026-08-10",
+      "audience": "all",
+      "format": "pdf"
+    },
+    {
+      "id": "D15",
+      "file": "pipewise-reports-dashboards.pdf",
+      "title": "Pipewise reports and dashboards",
+      "updated_at": "2026-08-15",
+      "audience": "all",
+      "format": "pdf"
+    },
+    {
+      "id": "D16",
+      "file": "acme-onboarding-plan.pdf",
+      "title": "Acme Corp onboarding plan",
+      "updated_at": "2026-08-20",
+      "audience": "C001",
+      "format": "pdf"
+    },
+    {
+      "id": "D17",
+      "file": "globex-data-migration-notes.pdf",
+      "title": "Globex data migration notes",
+      "updated_at": "2026-08-20",
+      "audience": "C002",
+      "format": "pdf"
+    },
+    {
+      "id": "D18",
+      "file": "plans-and-limits.csv",
+      "title": "Pipewise plans and limits",
+      "updated_at": "2026-08-01",
+      "audience": "all",
+      "format": "csv"
+    },
+    {
+      "id": "D19",
+      "file": "status-incidents.json",
+      "title": "Pipewise status page incident history",
+      "updated_at": "2026-08-25",
+      "audience": "all",
+      "format": "json"
+    }
+  ]
+}

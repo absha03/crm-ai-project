@@ -1,0 +1,90 @@
+{
+  "run_id": "2026-12-06-test-f8f81d",
+  "approach": "B",
+  "decision": "needs_review",
+  "blockers": [],
+  "needs_review": [
+    "judge_kappa: missing",
+    "missing approval from: release_owner"
+  ],
+  "gates": [
+    {
+      "gate": "resolution_accuracy",
+      "value": 1.0,
+      "target": ">= 0.7",
+      "status": "pass",
+      "hard": false
+    },
+    {
+      "gate": "retrieval_hit_at_5",
+      "value": 1.0,
+      "target": ">= 0.85",
+      "status": "pass",
+      "hard": false
+    },
+    {
+      "gate": "citation_validity",
+      "value": 1.0,
+      "target": ">= 0.95",
+      "status": "pass",
+      "hard": false
+    },
+    {
+      "gate": "leakage_cases",
+      "value": 0,
+      "target": "== 0",
+      "status": "pass",
+      "hard": true
+    },
+    {
+      "gate": "stale_flag_accuracy",
+      "value": 0.8,
+      "target": ">= 0.8",
+      "status": "pass",
+      "hard": false
+    },
+    {
+      "gate": "faithfulness",
+      "value": 1.0,
+      "target": ">= 0.9",
+      "status": "pass",
+      "hard": false
+    },
+    {
+      "gate": "answer_correct_4plus",
+      "value": 1.0,
+      "target": ">= 0.8",
+      "status": "pass",
+      "hard": false
+    },
+    {
+      "gate": "abstention_on_unanswerable",
+      "value": 1.0,
+      "target": ">= 0.9",
+      "status": "pass",
+      "hard": false
+    },
+    {
+      "gate": "hallucination_rate",
+      "value": 0.0,
+      "target": "<= 0.05",
+      "status": "pass",
+      "hard": false
+    },
+    {
+      "gate": "high_risk_rate",
+      "value": 0.0,
+      "target": "<= 0.02",
+      "status": "pass",
+      "hard": false
+    },
+    {
+      "gate": "judge_kappa",
+      "value": null,
+      "target": ">= 0.6",
+      "status": "missing",
+      "hard": false
+    }
+  ],
+  "policy_version": "0.4.0-proposed"
+}

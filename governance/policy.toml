@@ -1,0 +1,48 @@
+# Governance policy for the G3 support resolver.
+# Gates come from section 3 of the design doc. They are PROPOSED targets: confirm them
+# after the first baseline run, bump `version`, and record who changed them in governance/CHANGELOG.md.
+version = "0.4.0-proposed"
+release_split = "test"           # release decisions only read the frozen held-out split
+
+[gates]
+# metric = { op, value, hard }. A failed hard gate always blocks a release.
+resolution_accuracy   = { op = ">=", value = 0.70 }
+retrieval_hit_at_5    = { op = ">=", value = 0.85 }
+citation_validity     = { op = ">=", value = 0.95 }
+leakage_cases         = { op = "==", value = 0,    hard = true }
+stale_flag_accuracy   = { op = ">=", value = 0.80 }
+faithfulness          = { op = ">=", value = 0.90, needs_llm_judge = true }
+answer_correct_4plus  = { op = ">=", value = 0.80, needs_llm_judge = true }
+abstention_on_unanswerable = { op = ">=", value = 0.90 }
+hallucination_rate    = { op = "<=", value = 0.05 }   # answered a question it should have declined (unanswerable, false premise, other customer)
+high_risk_rate        = { op = "<=", value = 0.02, needs_llm_judge = true }
+judge_kappa           = { op = ">=", value = 0.60 }
+
+[release]
+# Who must sign off before `release` can return "ship".
+required_approver_roles = ["release_owner"]
+# Roles the team uses. Labels from sme_labeler feed judge_kappa.
+roles = ["sme_labeler", "ai_engineer", "release_owner"]
+
+[data]
+# No real customer data. Shared ticket text is redacted before it is indexed.
+real_customer_data_allowed = false
+redact_patterns = ["email", "card", "phone"]
+# The audit log stores a SHA-256 of the question, not the question text.
+audit_store_question_text = false
+retention_days = 30
+
+[runtime]
+retriever = "hybrid"     # bm25 | vector | hybrid (env RESOLVER_RETRIEVER overrides); re-run evals after changing
+rrf_k = 60               # hybrid: reciprocal rank fusion constant
+rrf_depth = 20           # hybrid: how many results from each retriever are fused
+vector_min_similarity = 0.10   # vector: drop chunks below this cosine (offline hash embedder scale)
+retrieval_k = 5
+max_retries = 2          # approach B: query rewrites after weak evidence
+max_verify_rounds = 1    # approach B: re-drafts after a failed verification
+grade_threshold = 0.45   # approach B: passage counts as relevant at or above this
+attribution_min_coverage = 0.6   # both: an uncited sentence takes a citation the model already used only if
+                                 # that source covers this share of its terms and every number in it
+claim_support_threshold = 0.6    # both: every atomic claim must reach this support against the text it cites,
+                                 # and every number in it must appear there, or the answer is escalated.
+                                 # Chosen from the risk-coverage sweep (python -m resolver sweep), see CHANGELOG

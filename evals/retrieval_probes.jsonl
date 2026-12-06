@@ -1,0 +1,20 @@
+{"id": "K1", "type": "keyword", "customer_id": "C002", "question": "What changed in release 5.4?", "gold_sources": ["T-1007"]}
+{"id": "K2", "type": "keyword", "customer_id": "C002", "question": "How do I use /v2/records/bulk?", "gold_sources": ["T-1003", "D04"]}
+{"id": "K3", "type": "keyword", "customer_id": "C001", "question": "We get HTTP 429 with a Retry-After header", "gold_sources": ["D04", "T-1003", "T-1016"]}
+{"id": "K4", "type": "keyword", "customer_id": "C003", "question": "Our file is Windows-1252", "gold_sources": ["T-1002"]}
+{"id": "K5", "type": "keyword", "customer_id": "C001", "question": "Where do I paste the ACS URL and entity ID?", "gold_sources": ["D03"]}
+{"id": "K6", "type": "keyword", "customer_id": "C003", "question": "Endpoint must return 2xx within 10 seconds?", "gold_sources": ["D05"]}
+{"id": "M1", "type": "morphology", "customer_id": "C003", "question": "Outlook mailbox synchronization stopped", "gold_sources": ["D01", "T-1001", "T-1014"]}
+{"id": "M2", "type": "morphology", "customer_id": "C001", "question": "How does deduplication of contacts work?", "gold_sources": ["D10", "T-1005", "T-1018"]}
+{"id": "M3", "type": "morphology", "customer_id": "C002", "question": "How many redelivery attempts for webhooks?", "gold_sources": ["D05", "T-1009"]}
+{"id": "M4", "type": "morphology", "customer_id": "C002", "question": "Exported data download hyperlink expiry", "gold_sources": ["D06", "T-1006", "T-1019"]}
+{"id": "M5", "type": "morphology", "customer_id": "C003", "question": "How do I re-order stages?", "gold_sources": ["D08"]}
+{"id": "M6", "type": "morphology", "customer_id": "C002", "question": "duplcate contcts not merging", "gold_sources": ["D10", "T-1005", "T-1018"]}
+{"id": "M7", "type": "morphology", "customer_id": "C001", "question": "Can admins enforce twofactor auth?", "gold_sources": ["D07"]}
+{"id": "S1", "type": "synonym", "customer_id": "C003", "question": "Can I upload a spreadsheet with 30k contacts?", "gold_sources": ["D02", "T-1007"]}
+{"id": "S2", "type": "synonym", "customer_id": "C002", "question": "Our inbox stopped pulling messages in after IT reset logins", "gold_sources": ["D01", "T-1001", "T-1014"]}
+{"id": "S3", "type": "synonym", "customer_id": "C001", "question": "How long until someone gets logged out when idle?", "gold_sources": ["D07"]}
+{"id": "S4", "type": "synonym", "customer_id": "C003", "question": "Our integration is being throttled", "gold_sources": ["D04", "T-1003", "T-1016"]}
+{"id": "S5", "type": "synonym", "customer_id": "C002", "question": "Can staff log in with our corporate directory accounts?", "gold_sources": ["D03", "T-1008"]}
+{"id": "S6", "type": "synonym", "customer_id": "C003", "question": "Does removing someone free up a licence?", "gold_sources": ["D09"]}
+{"id": "S7", "type": "synonym", "customer_id": "C001", "question": "Where did the opportunities go after I removed a phase?", "gold_sources": ["D08", "T-1004", "T-1017"]}

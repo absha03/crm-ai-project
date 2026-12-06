@@ -1,0 +1,13 @@
+Risk-coverage for 2026-12-06-dev-a66c27 (A, 25 cases), replayed with no model calls
+
+threshold  coverage  halluc.  ans.wrong  answered
+      0.0       1.0      0.0      0.067        15
+      0.3       1.0      0.0      0.067        15
+      0.4     0.933      0.0      0.071        14
+      0.5     0.933      0.0      0.071        14
+      0.6     0.867      0.0      0.077        13
+      0.7     0.867      0.0      0.077        13
+      0.8       0.6      0.0      0.111         9
+
+coverage = answered share of answerable cases; halluc. = answered share of should-decline cases;
+ans.wrong = answered answerable cases the judge scored 3 or less.

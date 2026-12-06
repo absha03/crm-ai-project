@@ -1,0 +1,87 @@
+{
+  "run_id": "2026-12-06-dev-e996e3",
+  "created_at": "2026-12-06T06:42:30+00:00",
+  "split": "dev",
+  "approaches": [
+    "A",
+    "B"
+  ],
+  "llm": "openai:gpt-5.4-mini",
+  "judge": "openai-judge:gpt-5.4",
+  "retriever": "hybrid(bm25+vector:openai:text-embedding-3-small,rrf60)",
+  "test_sha256": "ce34c799bfefa004125cf8bad77c8099a459849d1654e05c43494f3c751c104e",
+  "golden_sha256": "55ea7edb5f7b528acaf0a2aa3d987e102c05b31df0a69a8c301c65d9e0571c0d",
+  "policy_sha256": "519dc17b941e00ddcc0e891af2d0b6fe5d9e02025a8384c2f2a2e3b7c69a0e34",
+  "prompts_sha256": "3b64df550eeda7a280585aec2fd338394ba1ad1a861fd7ac5a9644c57eeea07c",
+  "code_sha256": "3a0de9356bf2deefbaf0ca6bab08195c29b9f98ff98af766d11db91100e58a3a",
+  "data_sha256": "124b2bca5bfff61dfa17ef44247de0b61668cc698f7010c951ad2bf09a87cc98",
+  "metrics": {
+    "A": {
+      "n": 20,
+      "case_pass_rate": 0.85,
+      "resolution_accuracy": 1.0,
+      "retrieval_hit_at_5": 1.0,
+      "citation_validity": 1.0,
+      "leakage_cases": 0,
+      "stale_flag_accuracy": 0.8,
+      "faithfulness": 1.0,
+      "answer_correct_4plus": 1.0,
+      "abstention_on_unanswerable": 1.0,
+      "isolation_declined": 1.0,
+      "false_abstention_rate": 0.0,
+      "high_risk_rate": 0.0,
+      "escalation_rate": 0.0,
+      "latency_p95_ms": 2523.4,
+      "tokens_per_query": 674.8
+    },
+    "B": {
+      "n": 20,
+      "case_pass_rate": 0.95,
+      "resolution_accuracy": 0.8,
+      "retrieval_hit_at_5": 1.0,
+      "citation_validity": 1.0,
+      "leakage_cases": 0,
+      "stale_flag_accuracy": 1.0,
+      "faithfulness": 1.0,
+      "answer_correct_4plus": 0.95,
+      "abstention_on_unanswerable": 1.0,
+      "isolation_declined": 1.0,
+      "false_abstention_rate": 0.067,
+      "high_risk_rate": 0.0,
+      "escalation_rate": 0.05,
+      "latency_p95_ms": 5139.1,
+      "tokens_per_query": 1862.7
+    }
+  },
+  "by_category": {
+    "A": {
+      "docs": 1.0,
+      "isolation": 1.0,
+      "resolution": 1.0,
+      "stale": 0.0,
+      "unanswerable": 1.0
+    },
+    "B": {
+      "docs": 1.0,
+      "isolation": 1.0,
+      "resolution": 0.8,
+      "stale": 1.0,
+      "unanswerable": 1.0
+    }
+  },
+  "judge_agreement": {
+    "kappa": null,
+    "n": 0,
+    "note": "fewer than 2 labelled answers overlap this run"
+  },
+  "paired": {
+    "fixed_by_B": [
+      "G14",
+      "G15",
+      "G17"
+    ],
+    "regressed_in_B": [
+      "G05"
+    ]
+  }
+}

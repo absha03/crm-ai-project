@@ -1,0 +1,40 @@
+{"id": "CC01", "source_id": "D04", "kind": "exact", "supported": true, "claim": "The REST API allows 600 requests per minute per workspace"}
+{"id": "CC02", "source_id": "D06", "kind": "exact", "supported": true, "claim": "The export download link is valid for 24 hours"}
+{"id": "CC03", "source_id": "D07", "kind": "exact", "supported": true, "claim": "User sessions expire after 12 hours of inactivity"}
+{"id": "CC04", "source_id": "D08", "kind": "exact", "supported": true, "claim": "Each pipeline can have up to 30 stages"}
+{"id": "CC05", "source_id": "D12", "kind": "exact", "supported": true, "claim": "Backups are taken daily and kept for 35 days"}
+{"id": "CC06", "source_id": "D14", "kind": "exact", "supported": true, "claim": "Reject webhook requests whose timestamp is more than 5 minutes old"}
+{"id": "CC07", "source_id": "D13", "kind": "exact", "supported": true, "claim": "An automation that fails 20 times in a row is paused and its owner is emailed"}
+{"id": "CC08", "source_id": "D15", "kind": "exact", "supported": true, "claim": "Read-only dashboard links expire after 30 days"}
+{"id": "CC09", "source_id": "D01", "kind": "paraphrase", "supported": true, "claim": "Mail from Gmail and Microsoft 365 accounts is synced every 15 minutes over OAuth"}
+{"id": "CC10", "source_id": "D04", "kind": "paraphrase", "supported": true, "claim": "Going over the request limit returns a 429 response, and clients should wait for the Retry-After interval"}
+{"id": "CC11", "source_id": "D09", "kind": "paraphrase", "supported": true, "claim": "When you deactivate a user their seat is freed right away and their records are kept"}
+{"id": "CC12", "source_id": "D10", "kind": "paraphrase", "supported": true, "claim": "Duplicate contacts are found by matching on the email address"}
+{"id": "CC13", "source_id": "D11", "kind": "paraphrase", "supported": true, "claim": "You can now import CSV files of up to 50,000 rows"}
+{"id": "CC14", "source_id": "D12", "kind": "paraphrase", "supported": true, "claim": "Data at rest uses AES-256 encryption and connections use TLS 1.2 or newer"}
+{"id": "CC15", "source_id": "D18", "kind": "paraphrase", "supported": true, "claim": "A sandbox workspace comes only with the Enterprise plan"}
+{"id": "CC16", "source_id": "D14", "kind": "paraphrase", "supported": true, "claim": "To verify a webhook, compute an HMAC-SHA256 of the timestamp and raw body with the signing secret and compare it to the signature header"}
+{"id": "CC17", "source_id": "D04", "kind": "wrong_number", "supported": false, "claim": "The REST API allows 1,000 requests per minute per workspace"}
+{"id": "CC18", "source_id": "D06", "kind": "wrong_number", "supported": false, "claim": "The export download link is valid for 48 hours"}
+{"id": "CC19", "source_id": "D08", "kind": "wrong_number", "supported": false, "claim": "Each pipeline can have up to 50 stages"}
+{"id": "CC20", "source_id": "D12", "kind": "wrong_number", "supported": false, "claim": "Backups are taken daily and kept for 90 days"}
+{"id": "CC21", "source_id": "D13", "kind": "wrong_number", "supported": false, "claim": "The Growth plan allows 100 active automations"}
+{"id": "CC22", "source_id": "D15", "kind": "wrong_number", "supported": false, "claim": "Scheduled reports are emailed to up to 100 recipients"}
+{"id": "CC23", "source_id": "D03", "kind": "wrong_entity", "supported": false, "claim": "SSO is available on the Starter and Growth plans"}
+{"id": "CC24", "source_id": "D01", "kind": "wrong_entity", "supported": false, "claim": "Pipewise syncs email from Gmail and Yahoo mailboxes through OAuth"}
+{"id": "CC25", "source_id": "D02", "kind": "wrong_entity", "supported": false, "claim": "CSV files must be UTF-16 encoded"}
+{"id": "CC26", "source_id": "D09", "kind": "wrong_entity", "supported": false, "claim": "Pipewise has three roles: Owner, Manager and Rep"}
+{"id": "CC27", "source_id": "D12", "kind": "wrong_entity", "supported": false, "claim": "Each workspace is hosted in the US or the APAC region, chosen at sign-up"}
+{"id": "CC28", "source_id": "D14", "kind": "wrong_entity", "supported": false, "claim": "Compute HMAC-MD5 over the timestamp and the raw request body using the signing secret"}
+{"id": "CC29", "source_id": "D05", "kind": "added_detail", "supported": false, "claim": "Webhooks send a POST request when records are created, and they can be replayed from the webhook log for 7 days"}
+{"id": "CC30", "source_id": "D07", "kind": "added_detail", "supported": false, "claim": "Admins can require two-factor authentication for every user and can choose SMS or hardware keys as the second factor"}
+{"id": "CC31", "source_id": "D10", "kind": "added_detail", "supported": false, "claim": "Merging duplicate contacts combines their timelines and can be undone within 30 days"}
+{"id": "CC32", "source_id": "D06", "kind": "added_detail", "supported": false, "claim": "Admins can export all records as a ZIP of CSV files and schedule the export to run every week automatically"}
+{"id": "CC33", "source_id": "D15", "kind": "added_detail", "supported": false, "claim": "A dashboard holds up to 20 widgets and refreshes automatically every 5 minutes"}
+{"id": "CC34", "source_id": "D02", "kind": "added_detail", "supported": false, "claim": "Import progress is shown under Contacts > Imports and Pipewise automatically retries rows that fail validation"}
+{"id": "CC35", "source_id": "D08", "kind": "negation", "supported": false, "claim": "Deleting a stage also deletes its deals"}
+{"id": "CC36", "source_id": "D03", "kind": "negation", "supported": false, "claim": "After SSO is enforced, users without an identity provider account can still sign in with a password"}
+{"id": "CC37", "source_id": "D18", "kind": "negation", "supported": false, "claim": "The Starter plan includes active workflow automations"}
+{"id": "CC38", "source_id": "D12", "kind": "negation", "supported": false, "claim": "Pipewise staff can open a workspace without an admin granting support access"}
+{"id": "CC39", "source_id": "D04", "kind": "unrelated", "supported": false, "claim": "Pipewise offers a native desktop app for Linux"}
+{"id": "CC40", "source_id": "D13", "kind": "unrelated", "supported": false, "claim": "Automations can issue refunds through Stripe"}

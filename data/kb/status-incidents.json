@@ -1,0 +1,25 @@
+{
+  "records": [
+    {
+      "incident": "INC-2041",
+      "date": "2026-05-12",
+      "component": "Webhooks",
+      "summary": "Webhook deliveries delayed by up to 40 minutes.",
+      "resolution": "The delivery queue was scaled out; delayed deliveries were sent in order."
+    },
+    {
+      "incident": "INC-2077",
+      "date": "2026-07-08",
+      "component": "Reports",
+      "summary": "Scheduled report emails arrived up to 3 hours late.",
+      "resolution": "A stuck scheduler worker was restarted; no reports were lost."
+    },
+    {
+      "incident": "INC-2103",
+      "date": "2026-08-19",
+      "component": "Search",
+      "summary": "New records took up to 25 minutes to appear in search after large bulk imports.",
+      "resolution": "Indexing workers were added; search now catches up within 2 minutes."
+    }
+  ]
+}

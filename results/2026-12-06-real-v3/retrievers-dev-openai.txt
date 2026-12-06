@@ -1,0 +1,29 @@
+Retrieval only, 15 dev cases with gold sources (no model, no judge)
+
+retriever   hit@5    MRR  name
+bm25          1.0    1.0  bm25
+vector        1.0    1.0  vector:openai:text-embedding-3-small
+hybrid        1.0    1.0  hybrid(bm25+vector:openai:text-embedding-3-small,rrf60)
+
+hit@5 by                    bm25  vector  hybrid
+resolution                   1.0     1.0     1.0
+docs                         1.0     1.0     1.0
+stale                        1.0     1.0     1.0
+
+Rank of the first gold source (- = missed in top 5):
+case   category         bm25  vector  hybrid
+G01    resolution          1       1       1
+G02    resolution          1       1       1
+G03    resolution          1       1       1
+G05    resolution          1       1       1
+G07    resolution          1       1       1
+G08    docs                1       1       1
+G09    docs                1       1       1
+G10    docs                1       1       1
+G12    docs                1       1       1
+G14    stale               1       1       1
+G15    stale               1       1       1
+G17    stale               1       1       1
+G25    docs                1       1       1
+G26    docs                1       1       1
+G27    docs                1       1       1

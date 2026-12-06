@@ -1,0 +1,18 @@
+[project]
+name = "g3-support-resolver"
+version = "1.0.0"
+description = "Capstone G3: CRM support resolver with RAG A/B, MCP tools, a decision API and governed evals"
+requires-python = ">=3.11"
+dependencies = []          # the core runs on the standard library
+
+[project.optional-dependencies]
+api = ["fastapi", "uvicorn"]
+openai = ["openai"]          # model, judge and embeddings (RESOLVER_LLM / RESOLVER_JUDGE / RESOLVER_EMBEDDER=openai)
+otel = ["opentelemetry-sdk>=1.25", "opentelemetry-exporter-otlp-proto-http>=1.25"]   # RESOLVER_OTEL=otlp|console
+dev = ["httpx"]            # FastAPI TestClient
+
+[tool.setuptools]
+packages = ["resolver"]
+
+[tool.setuptools.package-data]
+resolver = ["playground/*.html", "playground/*.json"]   # the Resolver Lab page and its missions

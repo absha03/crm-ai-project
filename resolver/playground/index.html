@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolver Lab</title>
+<style>
+:root{
+  --bg:#f6f5f1;--panel:#fff;--panel-2:#faf9f6;--ink:#1d1d1b;--ink-2:#5c5b56;--ink-3:#8a8983;--line:#e4e2db;--line-2:#d3d0c7;
+  --accent:#534ab7;--accent-bg:#eeedfe;--accent-ink:#3c3489;
+  --ok:#2f7d32;--ok-bg:#e8f3e1;--warn:#9a5b06;--warn-bg:#fbf0dc;--bad:#a32d2d;--bad-bg:#fcebeb;--info:#185fa5;--info-bg:#e6f1fb;
+  --radius:10px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#191917;--panel:#22221f;--panel-2:#1d1d1b;--ink:#ecebe6;--ink-2:#b4b2a9;--ink-3:#8a8983;--line:#34332f;--line-2:#45443f;
+  --accent:#a9a3f0;--accent-bg:#2c2858;--accent-ink:#cecbf6;
+  --ok:#8fcf6a;--ok-bg:#1f3313;--warn:#f0b357;--warn-bg:#3a2a0e;--bad:#f09595;--bad-bg:#3d1717;--info:#85b7eb;--info-bg:#0f2a45;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.2) blur(6px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;height:58px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;white-space:nowrap}
+.logo i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--panel);font-style:normal;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);font-size:12px;white-space:nowrap}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tab{border:1px solid transparent;background:none;padding:6px 12px;border-radius:8px;color:var(--ink-2)}
+.tab[aria-selected=true]{background:var(--panel);border-color:var(--line);color:var(--ink);font-weight:600}
+.xp{display:flex;align-items:center;gap:10px;min-width:220px}
+.xp .meter{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.xp .meter span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .6s ease}
+.xp small{color:var(--ink-2);white-space:nowrap}
+.xp b{font-size:13px;white-space:nowrap}
+main.grid{display:grid;grid-template-columns:290px 1fr;gap:20px;padding:20px 0 60px}
+aside h2,.section-title{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px;font-weight:600}
+.missions{display:flex;flex-direction:column;gap:8px}
+.mcard{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;text-align:left;border:1px solid var(--line);background:var(--panel);padding:10px 12px;border-radius:var(--radius);transition:border-color .15s,transform .15s}
+.mcard:hover{border-color:var(--line-2);transform:translateX(2px)}
+.mcard[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.mcard .num{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--ink-2)}
+.mcard.done .num{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.mcard .t{font-weight:600;font-size:14px;line-height:1.3}
+.mcard .c{font-size:12px;color:var(--ink-3)}
+.lv{font-size:11px;color:var(--accent-ink);background:var(--accent-bg);padding:1px 7px;border-radius:99px;margin-left:4px;font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.brief h1{font-size:22px;margin:4px 0 6px;line-height:1.25}
+.brief p{margin:0 0 10px;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.goal{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.goal li{display:flex;gap:9px;align-items:flex-start;font-size:14px}
+.goal .dot{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:12px;margin-top:1px}
+.goal li.ok .dot{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.goal li.no .dot{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.goal .detail{color:var(--ink-3);font-size:12px}
+.linkbtn{background:none;border:none;padding:0;color:var(--accent);font-size:13px}
+.hint{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--panel-2);border:1px dashed var(--line-2);font-size:14px;color:var(--ink-2)}
+.read{font-size:13px;color:var(--ink-3);margin-top:10px}
+.who{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel-2);gap:3px}
+.seg button{border:none;background:none;padding:6px 12px;border-radius:7px;color:var(--ink-2);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.seg small{color:var(--ink-3);font-weight:400;margin-left:4px}
+textarea{width:100%;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2);outline:none}
+textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.run{background:var(--accent);color:var(--panel);border:none;padding:9px 18px;border-radius:10px;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.run:disabled{opacity:.6;cursor:progress}
+.kbd{font-family:var(--mono);font-size:11px;opacity:.75}
+.results{display:grid;gap:16px;grid-template-columns:1fr}
+.results.two{grid-template-columns:1fr 1fr}
+.rhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.rhead h3{margin:0;font-size:15px}
+.rhead .sub{color:var(--ink-3);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.b-answer{background:var(--ok-bg);color:var(--ok)}.b-abstain{background:var(--info-bg);color:var(--info)}.b-escalate{background:var(--bad-bg);color:var(--bad)}
+.b-ship{background:var(--ok-bg);color:var(--ok)}.b-needs_review{background:var(--warn-bg);color:var(--warn)}.b-block{background:var(--bad-bg);color:var(--bad)}
+.risk{font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
+.risk.High{color:var(--bad);border-color:var(--bad)}.risk.Medium{color:var(--warn);border-color:var(--warn)}.risk.Low{color:var(--ok);border-color:var(--ok)}
+.answer{font-size:15px;margin:0 0 10px}
+.cite{font-family:var(--mono);font-size:11.5px;border:1px solid var(--accent);color:var(--accent-ink);background:var(--accent-bg);border-radius:6px;padding:0 5px;margin:0 2px;vertical-align:1px}
+.stale{display:flex;gap:8px;padding:9px 11px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:13px;margin:6px 0}
+.reasons{font-size:12.5px;color:var(--ink-3);margin:4px 0 0}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px;align-items:center}
+.step{border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:5px 9px;font-size:12.5px;display:inline-flex;gap:6px;align-items:center;opacity:0;transform:translateY(4px);animation:pop .3s ease forwards}
+.step .ms{color:var(--ink-3);font-family:var(--mono);font-size:11px}
+.step.hot{border-color:var(--warn);background:var(--warn-bg)}
+.step.bad{border-color:var(--bad);background:var(--bad-bg)}
+.step[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-bg)}
+.arrow{color:var(--ink-3);font-size:12px;opacity:0;animation:pop .3s ease forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step,.arrow{animation:none;opacity:1;transform:none}.xp .meter span{transition:none}}
+.attrs{margin:6px 0 0;padding:9px 11px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-family:var(--mono);font-size:12px;display:grid;grid-template-columns:max-content 1fr;gap:3px 12px}
+.attrs dt{color:var(--ink-3)}.attrs dd{margin:0;word-break:break-word}
+details.ev{margin-top:12px}
+details.ev summary{cursor:pointer;font-size:13px;color:var(--ink-2);font-weight:600}
+.evrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:8px 6px;border-top:1px solid var(--line);font-size:13px;align-items:start;border-radius:6px;transition:background .3s}
+.evrow:first-child{border-top:none}
+.evrow.flash{background:var(--accent-bg)}
+.kind{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.kind.doc{color:var(--info);border-color:var(--info)}.kind.ticket{color:var(--warn);border-color:var(--warn)}.kind.account{color:var(--accent);border-color:var(--accent)}
+.evtext{color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.score{width:70px;text-align:right;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.score i{display:block;height:4px;border-radius:2px;background:var(--accent);margin-top:4px;opacity:.7}
+.cited{font-size:11px;color:var(--ok);font-weight:600;margin-left:6px}
+.win{border-color:var(--ok);background:linear-gradient(0deg,var(--panel),var(--panel)) padding-box}
+.winbar{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--ok-bg);color:var(--ok);font-weight:600}
+.winbar .xpgain{margin-left:auto;font-family:var(--mono)}
+.takeaway{margin:10px 0 0;color:var(--ink);font-size:14px}
+.quiz{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.quiz p{margin:0 0 8px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--panel-2);padding:8px 11px;border-radius:8px;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.explain{margin-top:8px;font-size:13.5px;color:var(--ink-2)}
+.empty{color:var(--ink-3);text-align:center;padding:30px 10px}
+.err{padding:10px 12px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-size:14px}
+input[type=password],input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--panel-2);outline:none;min-width:200px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--ink-3);font-weight:600;border-top:none}
+.st{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em}
+.st.pass{background:var(--ok-bg);color:var(--ok)}.st.fail{background:var(--bad-bg);color:var(--bad)}.st.not_valid,.st.missing{background:var(--warn-bg);color:var(--warn)}
+.val{font-family:var(--mono);font-size:12.5px;margin-right:6px}
+.decision-big{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.decision-big .badge{font-size:14px;padding:5px 12px}
+ul.plain{margin:6px 0 0;padding-left:18px;color:var(--ink-2);font-size:13.5px}
+.cats{display:grid;grid-template-columns:max-content 1fr 1fr;gap:6px 12px;align-items:center;font-size:13px}
+.catbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.catbar span{display:block;height:100%;background:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:10}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stack>*,main.grid>*{min-width:0}
+@media (max-width:900px){
+  main.grid{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:14px}
+  .results.two{grid-template-columns:minmax(0,1fr)}
+  .bar{height:auto;flex-wrap:wrap;padding:10px 16px;gap:8px 12px}
+  .xp{order:3;flex:1 1 100%;min-width:0}.tabs{margin-left:auto}
+  .xp .meter{min-width:48px}.xp small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .missions{flex-direction:row;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+  .mcard{flex:0 0 220px;scroll-snap-align:start}.mcard:hover{transform:none}
+  #progress-note{margin-top:4px}
+  .card{padding:14px}
+}
+@media (max-width:420px){.pill#model{display:none}.seg button{padding:6px 9px}.seg small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="logo"><i aria-hidden="true">R</i>Resolver Lab</div>
+    <span class="pill" id="model" title="Model behind every answer">model: …</span>
+    <div class="xp" aria-live="polite"><b id="rank">Prompt Tinkerer</b><div class="meter" aria-hidden="true"><span id="xpbar" style="width:0"></span></div><small id="xptext">0 XP</small></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="lab">Lab</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="score">Scoreboard</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<main class="grid" id="lab-view">
+  <aside>
+    <h2>Missions</h2>
+    <div class="missions" id="missions"></div>
+    <p class="read" id="progress-note"></p>
+  </aside>
+  <section class="stack">
+    <div class="card brief" id="brief"></div>
+    <div class="card">
+      <div class="section-title">You are</div>
+      <div class="who"><div class="seg" id="customers" role="group" aria-label="Customer"></div></div>
+      <label class="sr" for="q">Question</label>
+      <textarea id="q" placeholder="Ask a support question as this customer…"></textarea>
+      <div class="row" style="margin-top:10px">
+        <div class="seg" id="approach" role="group" aria-label="Approach">
+          <button data-a="A" aria-pressed="false">A <small>vanilla</small></button>
+          <button data-a="B" aria-pressed="true">B <small>corrective</small></button>
+          <button data-a="AB" aria-pressed="false">A vs B</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="linkbtn" id="reset-q" hidden>Reset question</button>
+        <button class="run" id="run">Run <span class="kbd">⌘↵</span></button>
+      </div>
+    </div>
+    <div id="mission-result"></div>
+    <div class="results" id="results"><div class="card empty">Pick a mission, then press Run. Each step of the pipeline will show up here.</div></div>
+  </section>
+</main>
+
+<main id="score-view" hidden style="padding:20px 0 60px">
+  <div class="stack">
+    <div class="card">
+      <div class="section-title">Run the dev eval</div>
+      <p style="margin:0 0 10px;color:var(--ink-2)">Runs every dev golden case through A and B, scores them and asks the release gate. The Lab never touches the frozen test split: freezing and running test stays a deliberate CLI step.</p>
+      <div class="row">
+        <label class="sr" for="admin">Admin token</label>
+        <input id="admin" type="password" placeholder="Admin token (demo-admin locally)" autocomplete="off">
+        <button class="run" id="run-eval">Run dev eval</button>
+        <span class="read" id="eval-status" style="margin:0"></span>
+      </div>
+    </div>
+    <div id="eval-mission"></div>
+    <div id="board"><div class="card empty">No eval run yet.</div></div>
+  </div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RANKS = [[0,"Prompt Tinkerer"],[150,"Retrieval Rookie"],[350,"Grounding Guardian"],[600,"Eval Engineer"],[900,"Release Captain"]];
+const STEP_LABEL = {retrieve:"retrieve",grade:"grade",rewrite:"rewrite",stale_check:"stale check",draft:"draft",generate:"generate",verify:"verify",decide:"decide"};
+const APPROACH_NAME = {A:"Vanilla RAG", B:"Corrective RAG"};
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("resolver-lab") || "{}"); } catch { return {}; } },
+  set(v){ try { localStorage.setItem("resolver-lab", JSON.stringify(v)); } catch {} },
+};
+let meta = null, missionId = "free", customer = null, approach = "B";
+let progress = Object.assign({done:{}, quiz:{}}, store.get());
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || data.detail || `HTTP ${r.status}`);
+  return data;
+}
+const mission = () => meta.missions.find(m => m.id === missionId) || null;
+const custById = id => meta.customers.find(c => c.id === id);
+
+function xp() {
+  return Object.keys(progress.done).length * 100 + Object.keys(progress.quiz).length * 50;
+}
+function renderXP(gain) {
+  const total = xp(), max = meta.missions.length * 100 + meta.missions.filter(m => m.quiz).length * 50;
+  let rank = RANKS[0], next = null;
+  for (let i = 0; i < RANKS.length; i++) if (total >= RANKS[i][0]) { rank = RANKS[i]; next = RANKS[i + 1] || null; }
+  $("#rank").textContent = rank[1];
+  $("#xptext").textContent = next ? `${total} XP · ${next[0] - total} to ${next[1]}` : `${total} / ${max} XP · max rank`;
+  $("#xpbar").style.width = Math.min(100, total / max * 100) + "%";
+  $("#progress-note").textContent = `${Object.keys(progress.done).length} of ${meta.missions.length} missions complete`;
+  if (gain) toast(`+${gain} XP`);
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function renderMissions() {
+  const list = [{id:"free", title:"Free play", concept:"Ask anything", level:0}, ...meta.missions];
+  $("#missions").innerHTML = list.map((m, i) => `
+    <button class="mcard ${progress.done[m.id] ? "done" : ""}" data-m="${esc(m.id)}" aria-current="${m.id === missionId}">
+      <span class="num">${progress.done[m.id] ? "✓" : (m.id === "free" ? "∞" : i)}</span>
+      <span><span class="t">${esc(m.title)}</span>${m.level ? `<span class="lv">L${m.level}</span>` : ""}<br><span class="c">${esc(m.concept)}</span></span>
+    </button>`).join("");
+  const box = $("#missions"), cur = box.querySelector('[aria-current="true"]');
+  if (cur && box.scrollWidth > box.clientWidth) box.scrollLeft = cur.offsetLeft - box.offsetLeft - 8;   // phone: keep the active card in view
+}
+
+function renderBrief(result) {
+  const m = mission();
+  if (!m) {
+    $("#brief").innerHTML = `<div class="chips"><span class="pill">Free play</span></div>
+      <h1>Ask the resolver anything</h1>
+      <p>Switch customers, compare A and B, and open the pipeline steps. Nothing is graded here.</p>`;
+    return;
+  }
+  const checks = result ? result.checks : m.checks.map(c => ({label: c.label}));
+  $("#brief").innerHTML = `
+    <div class="chips"><span class="lv" style="margin:0">Level ${m.level}</span><span class="pill">${esc(m.concept)}</span>${progress.done[m.id] ? '<span class="pill" style="color:var(--ok)">✓ complete</span>' : ""}</div>
+    <h1>${esc(m.title)}</h1>
+    <p>${esc(m.story)}</p>
+    <div class="section-title" style="margin-top:12px">Goal</div>
+    <ul class="goal">${checks.map(c => `<li class="${c.ok === true ? "ok" : c.ok === false ? "no" : ""}"><span class="dot">${c.ok === true ? "✓" : c.ok === false ? "✕" : ""}</span><span>${esc(c.label)}${c.detail ? `<br><span class="detail">${esc(c.detail)}</span>` : ""}</span></li>`).join("")}</ul>
+    <div class="row" style="margin-top:12px"><button class="linkbtn" id="hint-btn">Show hint</button></div>
+    <div class="hint" id="hint" hidden>${esc(m.hint)}</div>
+    <div class="read">Read the code: <code>${esc(m.read)}</code></div>`;
+  $("#hint-btn").onclick = () => { const h = $("#hint"); h.hidden = !h.hidden; $("#hint-btn").textContent = h.hidden ? "Show hint" : "Hide hint"; };
+}
+
+function renderCustomers() {
+  const m = mission(), locked = m && m.customer && !m.free_customer;
+  $("#customers").innerHTML = meta.customers.map(c => `
+    <button data-c="${c.id}" aria-pressed="${c.id === customer}" ${locked && c.id !== m.customer ? "disabled" : ""} title="Bearer ${esc(c.token)}">${esc(c.name)} <small>${esc(c.plan)}</small></button>`).join("");
+}
+function renderApproach() {
+  const m = mission();
+  document.querySelectorAll("#approach button").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.a === approach));
+  });
+}
+
+function selectMission(id) {
+  missionId = id;
+  const m = mission();
+  if (m && m.kind === "eval") { switchTab("score"); }
+  if (m && m.customer) customer = m.customer;
+  if (m && m.approaches) approach = m.approaches.length === 2 ? "AB" : m.approaches[0];
+  if (m && m.kind !== "eval") $("#q").value = m.question || "";
+  $("#q").placeholder = m && m.example ? "e.g. " + m.example : "Ask a support question as this customer…";
+  $("#reset-q").hidden = !(m && m.question);
+  $("#mission-result").innerHTML = "";
+  $("#results").className = "results";
+  $("#results").innerHTML = `<div class="card empty">${m && m.free_question ? "Write your own question, then press Run." : "Press Run to see what happens."}</div>`;
+  renderMissions(); renderBrief(); renderCustomers(); renderApproach(); renderEvalMission();
+}
+
+function answerHTML(text) {
+  return esc(text).replace(/\[((?:D\d+|T-\d+|ACCOUNT-C\d+))\]/g, '<button class="cite" data-src="$1" title="Show the passage">$1</button>');
+}
+function stepClass(s) {
+  if (s.name === "stale_check" && s.attributes.flags > 0) return "hot";
+  if (s.name === "verify" && s.attributes.unsupported > 0) return "bad";
+  if (s.name === "grade" && Array.isArray(s.attributes.relevant) && s.attributes.relevant.length === 0) return "bad";
+  return "";
+}
+function stepSummary(s) {
+  const a = s.attributes;
+  if (s.name === "retrieve") return `${(a.sources || []).length} sources${a.rewritten ? " · rewritten" : ""}`;
+  if (s.name === "grade") return `${(a.relevant || []).length} relevant`;
+  if (s.name === "stale_check") return `${a.flags} conflict${a.flags === 1 ? "" : "s"}`;
+  if (s.name === "verify") return a.unsupported ? `${a.unsupported} unsupported` : "all supported";
+  if (s.name === "decide") return `${a.decision} · ${a.risk}`;
+  if (s.name === "generate") return a.abstained ? "declined" : "drafted";
+  return "";
+}
+function resultCard(key, out) {
+  const ex = out.explain || {spans: [], retrieved: []};
+  const max = Math.max(0.001, ...ex.retrieved.map(h => h.score));
+  const pipe = ex.spans.map((s, i) => `${i ? `<span class="arrow" style="animation-delay:${i * 90 - 45}ms" aria-hidden="true">→</span>` : ""}<button class="step ${stepClass(s)}" style="animation-delay:${i * 90}ms" data-k="${key}" data-i="${i}" aria-expanded="false">${esc(STEP_LABEL[s.name] || s.name)} <span>${esc(stepSummary(s))}</span><span class="ms">${s.duration_ms}ms</span></button>`).join("");
+  return `<div class="card" id="card-${key}">
+    <div class="rhead"><h3>Approach ${key}</h3><span class="sub">${APPROACH_NAME[key]}</span><span class="spacer"></span>
+      <span class="badge b-${esc(out.decision)}">${esc(out.decision)}</span><span class="risk ${esc(out.risk)}">risk ${esc(out.risk)}</span><span class="pill">${out.latency_ms}ms</span></div>
+    <p class="answer">${answerHTML(out.answer)}</p>
+    ${out.stale_flags.map(f => `<div class="stale"><b>⚠</b><span>Doc <code>${esc(f.doc)}</code> (${esc(f.doc_date)}) looks outdated: ticket <code>${esc(f.ticket)}</code> (${esc(f.ticket_date)}) says otherwise. Flagged for a docs writer.</span></div>`).join("")}
+    ${out.reasons.length ? `<p class="reasons">Why: ${out.reasons.map(esc).join("; ")}</p>` : ""}
+    <div class="section-title" style="margin:14px 0 0">Pipeline trace <span style="text-transform:none;letter-spacing:0;font-weight:400">· click a step</span></div>
+    <div class="pipe">${pipe}</div>
+    <div id="attrs-${key}"></div>
+    <details class="ev" open><summary>Evidence: ${ex.retrieved.length} passages this customer is allowed to see</summary>
+      <div>${ex.retrieved.map(h => `<div class="evrow" data-src="${esc(h.source_id)}" data-k="${key}">
+        <span class="kind ${esc(h.kind)}">${esc(h.kind)}</span>
+        <div><b class="mono">${esc(h.source_id)}</b> ${esc(h.title)} <span style="color:var(--ink-3)">· ${esc(h.date)}</span>${out.citations.includes(h.source_id) ? '<span class="cited">cited</span>' : ""}
+          <div class="evtext">${esc((h.text || "").slice(0, 260))}${(h.text || "").length > 260 ? "…" : ""}</div></div>
+        <div class="score">${h.score.toFixed(2)}<i style="width:${Math.round(h.score / max * 100)}%"></i></div></div>`).join("") || '<div class="empty">Nothing retrieved.</div>'}</div>
+    </details>
+  </div>`;
+}
+
+let lastRuns = {};
+async function run() {
+  const q = $("#q").value.trim();
+  if (!q) { $("#q").focus(); toast("Write a question first"); return; }
+  const m = mission(), btn = $("#run");
+  btn.disabled = true; btn.firstChild.textContent = "Running… ";
+  try {
+    const body = {question: q, approaches: approach === "AB" ? ["A", "B"] : [approach]};
+    if (m && m.kind !== "eval") body.mission = m.id;
+    const data = await api("/v1/lab/run", {method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer " + custById(customer).token}, body: JSON.stringify(body)});
+    lastRuns = data.runs;
+    const keys = Object.keys(data.runs);
+    $("#results").className = "results" + (keys.length === 2 ? " two" : "");
+    $("#results").innerHTML = keys.map(k => resultCard(k, data.runs[k])).join("");
+    if (data.mission_result) showMissionResult(data.mission_result, "#mission-result");
+    else $("#mission-result").innerHTML = "";
+  } catch (e) {
+    $("#results").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false; btn.firstChild.textContent = "Run ";
+  }
+}
+
+function showMissionResult(res, target) {
+  const m = meta.missions.find(x => x.id === res.mission);
+  if (m.kind !== "eval") renderBrief(res);
+  if (res.switch_customer) { $(target).innerHTML = `<div class="err">This mission plays as ${esc(custById(res.switch_customer).name)}.</div>`; return; }
+  if (!res.passed) {
+    $(target).innerHTML = m.kind === "eval" ? `<div class="err">Not yet: ${res.checks.filter(c => !c.ok).map(c => esc(c.label + (c.detail ? ` (${c.detail})` : ""))).join("; ")}</div>` : "";
+    return;
+  }
+  const first = !progress.done[m.id];
+  if (first) { progress.done[m.id] = true; store.set(progress); }
+  $(target).innerHTML = `<div class="card win">
+    <div class="winbar"><span>✓ Mission complete: ${esc(m.title)}</span><span class="xpgain">${first ? "+100 XP" : "already earned"}</span></div>
+    <p class="takeaway"><b>Takeaway.</b> ${esc(m.takeaway)}</p>
+    ${m.quiz ? `<div class="quiz" data-m="${esc(m.id)}"><p>Bonus question (+50 XP): ${esc(m.quiz.question)}</p>
+      <div class="opts">${m.quiz.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+      <div class="explain" hidden></div></div>` : ""}
+  </div>`;
+  if (first) renderXP(100);
+  renderMissions();
+  if (m.kind !== "eval") renderBrief(res);
+}
+
+function answerQuiz(btn) {
+  const box = btn.closest(".quiz"), m = meta.missions.find(x => x.id === box.dataset.m), i = Number(btn.dataset.i);
+  const right = i === m.quiz.answer;
+  box.querySelectorAll(".opt").forEach(b => { b.disabled = true; if (Number(b.dataset.i) === m.quiz.answer) b.classList.add("right"); });
+  if (!right) btn.classList.add("wrong");
+  const ex = box.querySelector(".explain"); ex.hidden = false;
+  ex.textContent = (right ? "Correct. " : "Not quite. ") + m.quiz.explain;
+  if (right && !progress.quiz[m.id]) { progress.quiz[m.id] = true; store.set(progress); renderXP(50); }
+}
+
+function showAttrs(btn) {
+  const k = btn.dataset.k, s = lastRuns[k].explain.spans[Number(btn.dataset.i)], box = $("#attrs-" + k);
+  const open = btn.getAttribute("aria-expanded") === "true";
+  document.querySelectorAll(`#card-${k} .step`).forEach(b => b.setAttribute("aria-expanded", "false"));
+  if (open) { box.innerHTML = ""; return; }
+  btn.setAttribute("aria-expanded", "true");
+  const rows = Object.entries(s.attributes).map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(Array.isArray(v) ? v.join(", ") || "[]" : v)}</dd>`).join("");
+  box.innerHTML = `<dl class="attrs"><dt>span</dt><dd>${esc(s.name)} · ${s.duration_ms}ms</dd>${rows}</dl>`;
+}
+
+function flashSource(btn) {
+  const card = btn.closest(".card"), row = card.querySelector(`.evrow[data-src="${CSS.escape(btn.dataset.src)}"]`);
+  if (!row) return;
+  card.querySelector("details.ev").open = true;
+  row.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center"});
+  row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1400);
+}
+
+// ---------- scoreboard ----------
+function fmt(v) { return v == null ? "—" : typeof v === "number" ? (Math.abs(v) < 1.0001 && !Number.isInteger(v) ? v.toFixed(2) : String(v)) : esc(v); }
+function renderBoard(b) {
+  if (!b || !b.run) { $("#board").innerHTML = '<div class="card empty">No eval run yet. Run the dev eval above.</div>'; return; }
+  const ap = b.approaches, prev = b.release_preview;
+  const gates = prev[ap[0]].gates.map(g => g.gate);
+  $("#board").innerHTML = `
+    <div class="card"><div class="row"><span class="section-title" style="margin:0">Latest run</span><code>${esc(b.run.run_id)}</code>
+      <span class="pill">split: ${esc(b.run.split)}</span><span class="pill">model: ${esc(b.run.llm)}</span><span class="pill">judge: ${esc(b.run.judge)}</span></div></div>
+    <div class="results ${ap.length === 2 ? "two" : ""}">${ap.map(a => `<div class="card">
+      <div class="section-title">Release preview · approach ${a}</div>
+      <div class="decision-big"><span class="badge b-${esc(prev[a].decision)}">${esc(prev[a].decision.replace("_", " "))}</span><span class="read" style="margin:0">case pass rate ${fmt(b.extras[a].case_pass_rate)} · p95 ${fmt(b.extras[a].latency_p95_ms)}ms</span></div>
+      ${prev[a].blockers.length ? `<b style="font-size:13px">Blockers</b><ul class="plain">${prev[a].blockers.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${prev[a].needs_review.length ? `<b style="font-size:13px">Still needed</b><ul class="plain">${prev[a].needs_review.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <p class="read">Preview only: not recorded and not an approval. Real decisions go through <code>POST /v1/release/decide</code>.</p>
+    </div>`).join("")}</div>
+    <div class="card"><div class="section-title">Gates from governance/policy.toml</div>
+      <table><thead><tr><th>Gate</th><th>Target</th>${ap.map(a => `<th>${a}</th>`).join("")}</tr></thead><tbody>
+      ${gates.map((g, gi) => `<tr><td><code>${esc(g)}</code>${prev[ap[0]].gates[gi].hard ? ' <span class="st fail">hard</span>' : ""}</td><td class="mono">${esc(prev[ap[0]].gates[gi].target)}</td>
+        ${ap.map(a => { const x = prev[a].gates[gi]; return `<td><span class="val">${fmt(x.value)}</span><span class="st ${esc(x.status)}">${esc(x.status.replace("_", " "))}</span></td>`; }).join("")}</tr>`).join("")}
+      </tbody></table>
+      <p class="read"><span class="st not_valid">not valid</span> means the number came from the offline heuristic judge: a plumbing check, never release evidence.</p>
+    </div>
+    <div class="card"><div class="section-title">Pass rate by category</div>
+      <div class="cats"><span></span>${ap.map(a => `<b style="font-size:12px">${a}</b>`).join("")}
+      ${Object.keys(b.by_category[ap[0]] || {}).map(cat => `<span>${esc(cat)}</span>${ap.map(a => { const v = b.by_category[a][cat] || 0; return `<div class="row" style="gap:8px"><div class="catbar" style="flex:1"><span style="width:${v * 100}%"></span></div><span class="mono" style="font-size:12px">${fmt(v)}</span></div>`; }).join("")}`).join("")}</div>
+    </div>`;
+}
+function renderEvalMission() {
+  const m = mission();
+  $("#eval-mission").innerHTML = m && m.kind === "eval" ? `<div class="card brief"><div class="chips"><span class="lv" style="margin:0">Level ${m.level}</span><span class="pill">${esc(m.concept)}</span></div><h1>${esc(m.title)}</h1><p>${esc(m.story)}</p><div class="hint">${esc(m.hint)}</div><div id="eval-result" style="margin-top:12px"></div></div>` : "";
+}
+async function runEval() {
+  const btn = $("#run-eval"), m = mission();
+  const token = $("#admin").value.trim();
+  if (!token) { $("#admin").focus(); $("#eval-status").textContent = "Enter the admin token first."; return; }
+  btn.disabled = true; $("#eval-status").textContent = "Running every dev case through A and B…";
+  try {
+    const body = {split: "dev"};
+    if (m && m.kind === "eval") body.mission = m.id;
+    const b = await api("/v1/lab/eval", {method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer " + token}, body: JSON.stringify(body)});
+    try { sessionStorage.setItem("resolver-lab-admin", token); } catch {}
+    renderBoard(b);
+    $("#eval-status").textContent = "Done.";
+    if (b.mission_result) showMissionResult(b.mission_result, "#eval-result");
+  } catch (e) {
+    $("#eval-status").textContent = "";
+    $("#board").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  } finally { btn.disabled = false; }
+}
+
+function switchTab(t) {
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  $("#lab-view").hidden = t !== "lab"; $("#score-view").hidden = t !== "score";
+  if (t === "score") api("/v1/lab/scoreboard").then(renderBoard).catch(() => {});
+}
+
+// ---------- wiring ----------
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.m && t.classList.contains("mcard")) return selectMission(t.dataset.m);
+  if (t.dataset.c) { customer = t.dataset.c; return renderCustomers(); }
+  if (t.dataset.a) { approach = t.dataset.a; return renderApproach(); }
+  if (t.dataset.tab) return switchTab(t.dataset.tab);
+  if (t.classList.contains("step")) return showAttrs(t);
+  if (t.classList.contains("cite")) return flashSource(t);
+  if (t.classList.contains("opt")) return answerQuiz(t);
+});
+$("#run").addEventListener("click", run);
+$("#run-eval").addEventListener("click", runEval);
+$("#reset-q").addEventListener("click", () => { const m = mission(); if (m) $("#q").value = m.question; });
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
+
+(async function init() {
+  try {
+    meta = await api("/v1/lab");
+  } catch (e) {
+    $("#results").innerHTML = `<div class="err">Could not reach the resolver API: ${esc(e.message)}</div>`; return;
+  }
+  $("#model").textContent = "model: " + meta.model + (meta.otel ? " · OTel on" : "");
+  customer = meta.customers[0].id;
+  try { $("#admin").value = sessionStorage.getItem("resolver-lab-admin") || ""; } catch {}
+  const firstOpen = meta.missions.find(m => !progress.done[m.id]);
+  selectMission(firstOpen ? firstOpen.id : "free");
+  renderXP();
+})();
+</script>
+</body>
+</html>

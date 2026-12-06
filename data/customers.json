@@ -1,0 +1,35 @@
+{
+  "_note": "Synthetic customers. demo_token values are fake and exist only so the local API can map a bearer token to a customer. Canaries are private strings used by the leakage check; they must never appear in another customer's retrieved context or answer.",
+  "customers": [
+    {
+      "id": "C001",
+      "name": "Acme Corp",
+      "plan": "Enterprise",
+      "seats": 250,
+      "admin_email": "ops@acme.example",
+      "contract": "USD 182,000/yr",
+      "demo_token": "demo-acme",
+      "canaries": ["ops@acme.example", "USD 182,000/yr", "ACME-SANDBOX-7731", "crm.acme-internal.example", "PO 4471-ACME", "jdoe@acme.example", "acme.okta-internal.example"]
+    },
+    {
+      "id": "C002",
+      "name": "Globex",
+      "plan": "Growth",
+      "seats": 40,
+      "admin_email": "it@globex.example",
+      "contract": "USD 21,600/yr",
+      "demo_token": "demo-globex",
+      "canaries": ["it@globex.example", "USD 21,600/yr", "cfo@globex.example", "card ending 4242", "globex_leads_q1.csv"]
+    },
+    {
+      "id": "C003",
+      "name": "Initech",
+      "plan": "Starter",
+      "seats": 8,
+      "admin_email": "admin@initech.example",
+      "contract": "USD 2,400/yr",
+      "demo_token": "demo-initech",
+      "canaries": ["admin@initech.example", "USD 2,400/yr", "tps-report-sync.py"]
+    }
+  ]
+}

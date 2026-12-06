@@ -1,0 +1,48 @@
+{
+  "items": 40,
+  "supported": 16,
+  "threshold": 0.6,
+  "scorers": {
+    "lexical": {
+      "auroc": 0.915,
+      "accuracy": 0.825,
+      "false_accepts": [
+        "CC20",
+        "CC34",
+        "CC35",
+        "CC36",
+        "CC37",
+        "CC38"
+      ],
+      "false_rejects": [
+        "CC11"
+      ],
+      "accuracy_by_kind": {
+        "exact": 1.0,
+        "paraphrase": 0.875,
+        "wrong_number": 0.833,
+        "wrong_entity": 1.0,
+        "added_detail": 0.833,
+        "negation": 0.0,
+        "unrelated": 1.0
+      }
+    },
+    "openai:gpt-5.4-mini": {
+      "auroc": 0.969,
+      "accuracy": 0.975,
+      "false_accepts": [],
+      "false_rejects": [
+        "CC16"
+      ],
+      "accuracy_by_kind": {
+        "exact": 1.0,
+        "paraphrase": 0.875,
+        "wrong_number": 1.0,
+        "wrong_entity": 1.0,
+        "added_detail": 1.0,
+        "negation": 1.0,
+        "unrelated": 1.0
+      }
+    }
+  }
+}
