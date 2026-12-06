@@ -16,7 +16,7 @@ Two approaches share one pipeline: **A** (vanilla RAG, one model call) and **B**
 ## How a question flows
 
 ```mermaid
-flowchart LR
+flowchart TB
   Q["Question<br/>+ token"] --> S["Scoped data<br/>this customer + shared"]
   S --> R["Hybrid search<br/>BM25 + vector"]
   R --> M["Model<br/>A or B"]
