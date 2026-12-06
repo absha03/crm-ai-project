@@ -13,6 +13,12 @@ A multi-tenant support assistant for a CRM: **find the earlier fix, flag stale d
 
 Two approaches share one pipeline: **A** (vanilla RAG, one model call) and **B** (corrective RAG: grade, rewrite, stale-doc check, verify).
 
+## See it working
+
+![Resolver Lab: approach A vs B on the same question](docs/images/lab-a-vs-b.png)
+
+*Same question, two approaches. A repeats the outdated SSO doc. B spots that a newer ticket contradicts it, answers from the ticket, flags doc D03 for a writer, and shows its pipeline trace and evidence.*
+
 ## How a question flows
 
 ```mermaid
@@ -95,6 +101,19 @@ curl -s localhost:8000/v1/resolve -H 'Authorization: Bearer demo-globex' -d '{"q
 ```
 
 **With OpenAI** (optional): `pip install -e ".[openai]"`, then set `OPENAI_API_KEY` and run with `RESOLVER_LLM=openai RESOLVER_JUDGE=openai RESOLVER_EMBEDDER=openai`. Keep the key in your shell or a git-ignored `.env`, never in the repo (see `.env.example`).
+
+## Using the Resolver Lab
+
+1. **Pick a mission** on the left (8 short lessons), or **Free play** to ask anything.
+2. **Choose who you are**: Acme, Globex or Initech. You only see that customer's data plus shared docs.
+3. **Type a question**, choose **A**, **B** or **A vs B**, and press **Run**.
+4. **Read the result**: the decision (answer, abstain or escalate), risk, the answer with citation chips, and any stale-doc warning.
+5. **Click a pipeline step** to see what it did, and open **Evidence** to see the passages it was allowed to use.
+6. **Scoreboard** tab: enter `demo-admin` and press **Run dev eval** to score every dev case against the release gates.
+
+![Scoreboard: gates and release preview for A and B](docs/images/scoreboard.png)
+
+*Scoreboard after a dev eval with the offline stand-in model. "NOT VALID" marks numbers from the offline judge, so they are not release evidence; the real OpenAI numbers are in [Results](#results-real-openai-run-v5).*
 
 ## Repo map
 
